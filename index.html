@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Road to 100</title>
-<meta name="claude:search" content="Tracker planu siłowego na wyciskanie leżąc na ławce płaskiej, od 90 do 100 kg. Kolejne treningi (ciężki, objętościowy, deload, test) odhacza się seria po serii, a każdy zapisuje datę. Każdy trening ma listę ćwiczeń dodatkowych do odhaczenia. Na górze rysunek sztangi z talerzami na najbliższy trening, pasek postępu w kilogramach do 100 i wykres słupkowy ciężarów w kolejnych treningach. Ciemny, gymowy wygląd, przypomina dziennik treningowy.">
+<meta name="claude:search" content="Tracker planu siłowego na wyciskanie leżąc na ławce płaskiej, od 90 do 100 kg. Kolejne treningi (ciężki, objętościowy, deload, test) odhacza się seria po serii, a każdy zapisuje datę. Każdy trening ma listę ćwiczeń dodatkowych do odhaczenia. Na górze rysunek sztangi z talerzami na najbliższy trening, pasek postępu w kilogramach do 100 i wykres słupkowy ciężarów w kolejnych treningach. Ekran z grą: przeciąganie talerzy na gryf i porównanie ciężaru z normami siły. Ciemny, gymowy wygląd, przypomina dziennik treningowy.">
 <meta name="theme-color" content="#15171a">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -75,6 +75,7 @@ h1 span{color:var(--red)}
     <div class="nx"><span class="big" id="nxw">67,5 kg</span><small id="nxt">Następny: trening 1 · ciężki</small></div>
     <div class="fig"><svg id="bb" role="img" aria-label="Sztanga z talerzami"></svg></div>
     <div class="plates" id="plates"></div>
+    <button class="play" id="openPlay">Załaduj gryf i sprawdź, jak wypadasz →</button>
     <div class="gap" id="gap" hidden></div>
   </div>
 </section>
@@ -302,6 +303,132 @@ document.getElementById('rst').onclick=e=>{if(!rstArm){rstArm=true;e.target.text
 render();
 }
 </script>
+<style>
+.play{margin-top:2px;justify-self:start;font-weight:700;border-color:var(--red);color:var(--red);background:transparent}
+#bb{cursor:pointer}
+#gm{position:fixed;inset:0;z-index:50;background:var(--bg);overflow-y:auto;overscroll-behavior:contain;padding:max(14px,env(safe-area-inset-top)) max(4vw,14px) max(28px,env(safe-area-inset-bottom))}
+#gm[hidden]{display:none}
+.gw{max-width:900px;margin:0 auto;display:grid;gap:16px}
+.gh{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.gh h2{font-size:clamp(28px,6vw,40px)}
+.rd{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px}
+.rd .big{font-size:clamp(52px,13vw,88px);color:var(--red)}
+.rd span{color:var(--mute);font-size:15px}
+.rd.shake{animation:sh .35s}
+@keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.gfig{position:relative;height:clamp(150px,38vw,300px);border-radius:16px;background:var(--card);border:1px solid var(--line);transition:box-shadow .15s}
+.gfig.hot{box-shadow:0 0 0 3px var(--red)}
+.gfig svg{position:absolute;inset:0;width:100%;height:100%;cursor:pointer}
+.snapL{animation:snl .42s cubic-bezier(.3,1.6,.5,1)}.snapR{animation:snr .42s cubic-bezier(.3,1.6,.5,1)}
+@keyframes snl{from{transform:translateX(-90px);opacity:.3}}@keyframes snr{from{transform:translateX(90px);opacity:.3}}
+.hint{font-size:13px;color:var(--mute);margin:-8px 0 0}
+.lib{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center;padding:4px 0}
+.chip{border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:14px;touch-action:none;user-select:none;-webkit-user-select:none;border:3px solid rgba(0,0,0,.25);box-shadow:inset 0 0 0 5px rgba(255,255,255,.18),0 3px 0 rgba(0,0,0,.25);padding:0;min-height:0}
+.ghost{position:fixed;z-index:60;pointer-events:none;transform:translate(-50%,-50%) scale(1.15);opacity:.9}
+.ctl{display:flex;flex-wrap:wrap;gap:8px}
+.bw{display:flex;align-items:center;gap:8px;font-size:15px}
+.bw input{width:84px;font:inherit;font-size:16px;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0 10px}
+.st{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:12px}
+.sc{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;display:grid;gap:6px;align-content:start}
+.sc h3{margin:0;font-size:14px;color:var(--mute);font-weight:600}
+.sc .big{font-size:34px}
+.sc p{margin:0;font-size:14px;color:var(--mute)}
+.mt{height:8px;border-radius:4px;background:var(--line);overflow:hidden}.mt i{display:block;height:100%;background:var(--red);transition:width .4s}
+.src{font-size:13px;color:var(--mute)}.src a{color:inherit}
+.src ul{margin:4px 0 0;padding-left:18px}
+</style>
+<div id="gm" hidden role="dialog" aria-label="Talerze">
+ <div class="gw">
+  <div class="gh"><h2>Załaduj gryf</h2><button id="gmBack">← Wróć</button></div>
+  <div class="rd" id="rd"><span class="big" id="gW">20 kg</span><span id="gR"></span></div>
+  <div class="gfig" id="gfig"><svg id="gs" viewBox="0 0 1000 300" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Gryf z talerzami"></svg></div>
+  <p class="hint">Przeciągnij talerz na gryf albo go stuknij. Zakłada się parami, po jednym na stronę. Stuknij gryf, żeby zdjąć ostatnią parę.</p>
+  <div class="lib" id="lib"></div>
+  <div class="ctl"><button id="gUndo">Zdejmij parę</button><button id="gClr">Pusty gryf</button><button data-pre="90">Stary max 90</button><button data-pre="100">Cel 100</button></div>
+  <label class="bw">Twoja masa ciała <input id="gBw" type="number" inputmode="decimal" min="40" max="200" step="0.5"> kg</label>
+  <div class="st">
+   <div class="sc"><h3>Na tle mężczyzn 20–29 lat (badania sprawności)</h3><span class="big" id="s1">—</span><div class="mt"><i id="m1"></i></div><p>Normy Cooper Institute. Ludzie badani w klinice, z reguły sprawniejsi niż przeciętny Kowalski.</p></div>
+   <div class="sc"><h3>Na tle ludzi chodzących na siłownię</h3><span class="big" id="s2">—</span><div class="mt"><i id="m2"></i></div><p id="s2t">Strength Level, ponad 48 mln wpisanych wyników, liczone dla twojej masy ciała.</p></div>
+   <div class="sc"><h3>Ile zwykle trzeba trenować</h3><span class="big" id="s3" style="font-size:26px">—</span><p id="s3t">Według poziomów Strength Level.</p></div>
+   <div class="sc"><h3>Na tle trójboistów 18–35 lat</h3><span class="big" id="s4">—</span><div class="mt"><i id="m4"></i></div><p>Van den Hoek i in. 2024: 571 tys. startów mężczyzn w zawodach bez sprzętu, z kontrolą antydopingową.</p></div>
+  </div>
+  <div class="src">Źródła:<ul>
+   <li><a href="https://fitnessnorms.pages.dev/strength/cooper-bench-press/male/age-20-29">Cooper Institute, Physical Fitness Assessments and Norms (2013): wyciskanie / masa ciała, mężczyźni 20–29</a></li>
+   <li><a href="https://strengthlevel.com/strength-standards/bench-press/kg">Strength Level: Bench Press Standards (kg)</a></li>
+   <li><a href="https://pubmed.ncbi.nlm.nih.gov/39060209/">van den Hoek i in., J Sci Med Sport 2024: normy siły z 809 986 startów</a></li>
+  </ul>Procenty są przybliżone, liczone liniowo między opublikowanymi punktami.</div>
+ </div>
+</div>
+<script>
+{
+const PL=[{w:25,c:'#e1251b',d:450,t:27},{w:20,c:'#1f5fbf',d:450,t:23},{w:15,c:'#f2c200',d:400,t:21},{w:10,c:'#2e9e4f',d:325,t:21},{w:5,c:'#f4f4f2',d:228,t:17},{w:2.5,c:'#222',d:190,t:14},{w:1.25,c:'#b9bcc2',d:160,t:11}];
+const BYW=Object.fromEntries(PL.map(p=>[p.w,p]));
+const SLEEVE=415,K=0.62,KH=0.58,CY=150,INL=330,INR=670;
+const COOP=[[0.72,5],[0.90,25],[1.06,50],[1.26,75],[1.63,95]];
+const HOEK=[[1.19,10],[1.36,25],[1.56,50],[1.76,75],[1.96,90]];
+const SL=[[50,27,41,58,78,101],[55,32,47,65,87,110],[60,37,53,72,95,119],[65,42,59,79,102,128],[70,47,64,85,110,136],[75,51,70,92,117,144],[80,56,75,98,124,151],[85,60,80,104,130,158],[90,65,85,109,137,165],[95,69,90,115,143,172],[100,73,95,120,149,179],[105,77,99,125,155,185],[110,81,104,131,160,191],[115,85,108,135,166,197],[120,89,113,140,171,203],[125,93,117,145,176,209],[130,97,121,150,181,214],[135,100,125,154,186,220],[140,104,129,158,191,225]];
+const $=id=>document.getElementById(id);
+const gm=$('gm'),gs=$('gs'),gfig=$('gfig');
+let load=[],fresh=-1,bw=80;
+try{const v=parseFloat(localStorage.getItem('rt100_bw'));if(v>=40&&v<=200)bw=v;const l=JSON.parse(localStorage.getItem('rt100_load')||'null');if(Array.isArray(l))load=l.filter(w=>BYW[w])}catch(e){}
+$('gBw').value=bw;
+const kgs=w=>String(Math.round(w*100)/100).replace('.',',');
+const total=()=>20+2*load.reduce((a,b)=>a+b,0);
+const used=()=>load.reduce((a,w)=>a+BYW[w].t,0);
+const interp=(pts,x)=>{if(x<pts[0][0])return -1;if(x>pts[pts.length-1][0])return 101;for(let i=1;i<pts.length;i++){const[a,pa]=pts[i-1],[b,pb]=pts[i];if(x<=b)return pa+(pb-pa)*(x-a)/(b-a)}};
+const slRow=b=>{const c=Math.max(50,Math.min(140,b));let i=SL.findIndex(r=>r[0]>=c);if(SL[i][0]===c||i===0)return SL[i].slice(1);const a=SL[i-1],z=SL[i],f=(c-a[0])/(z[0]-a[0]);return a.slice(1).map((v,j)=>v+(z[j+1]-v)*f)};
+const pctTxt=p=>p<0?'poniżej 5%':p>100?'powyżej 95%':'~'+Math.round(p)+'%';
+const lead=p=>p<0?'Słabiej niż 95%':p>100?'Silniej niż 95%':'Silniej niż '+pctTxt(p);
+const save=()=>{try{localStorage.setItem('rt100_load',JSON.stringify(load));localStorage.setItem('rt100_bw',String(bw))}catch(e){}};
+const draw=()=>{
+  let s=`<ellipse cx="500" cy="${CY+140}" rx="420" ry="9" fill="rgba(0,0,0,.14)"/>
+  <rect x="10" y="${CY-7}" width="980" height="14" rx="7" fill="#9ca0a6"/><rect x="10" y="${CY-7}" width="980" height="4" fill="rgba(255,255,255,.45)"/>
+  <rect x="${INL-14}" y="${CY-26}" width="14" height="52" rx="3" fill="#7d8187"/><rect x="${INR}" y="${CY-26}" width="14" height="52" rx="3" fill="#7d8187"/>
+  <rect x="${INL-14-SLEEVE*K}" y="${CY-13}" width="${SLEEVE*K}" height="26" rx="5" fill="#b4b8be"/><rect x="${INR+14}" y="${CY-13}" width="${SLEEVE*K}" height="26" rx="5" fill="#b4b8be"/>`;
+  let off=0;
+  load.forEach((w,i)=>{const p=BYW[w],t=p.t*K,h=p.d*KH,xL=INL-14-off-t,xR=INR+14+off;off+=t;
+    const pl=x=>`<rect x="${x}" y="${CY-h/2}" width="${t-1}" height="${h}" rx="4" fill="${p.c}" stroke="rgba(0,0,0,.35)" stroke-width="1.5"/><rect x="${x+2}" y="${CY-h/2+5}" width="${Math.max(2,t*.25)}" height="${h-10}" fill="rgba(255,255,255,.28)"/>`;
+    s+=`<g class="${i===fresh?'snapL':''}">${pl(xL)}</g><g class="${i===fresh?'snapR':''}">${pl(xR)}</g>`});
+  if(load.length)s+=`<rect x="${INL-14-off-12}" y="${CY-18}" width="12" height="36" rx="3" fill="#8a8e95"/><rect x="${INR+14+off}" y="${CY-18}" width="12" height="36" rx="3" fill="#8a8e95"/>`;
+  gs.innerHTML=s;fresh=-1;
+  const W=total(),r=W/bw;
+  $('gW').textContent=kgs(W)+' kg';
+  $('gR').textContent=r.toFixed(2).replace('.',',')+'× masy ciała · na stronę '+(load.length?load.map(kgs).join(' + ')+' kg':'nic');
+  const p1=interp(COOP,r),p4=interp(HOEK,r);
+  $('s1').textContent=lead(p1);$('m1').style.width=Math.max(0,Math.min(100,p1))+'%';
+  $('s4').textContent=p4<0?'Słabiej niż 90%':p4>100?'Silniej niż 90%':'Silniej niż ~'+Math.round(p4)+'%';$('m4').style.width=Math.max(0,Math.min(100,p4))+'%';
+  const [B,N,I,A,E]=slRow(bw),p2=interp([[B,5],[N,20],[I,50],[A,80],[E,95]],W);
+  $('s2').textContent=lead(p2);$('m2').style.width=Math.max(0,Math.min(100,p2))+'%';
+  $('s2t').textContent=`Strength Level, przy ${kgs(bw)} kg masy ciała: średni wynik to ~${Math.round(I)} kg, a top 5% to ~${Math.round(E)} kg.`;
+  const tm=W<B?['Pierwszy miesiąc','Poziom kogoś, kto dopiero uczy się techniki.']:W<N?['1–6 miesięcy','Poziom początkujący: ćwiczy co najmniej miesiąc, ale krócej niż pół roku.']:W<I?['6 mies. – 2 lata','Regularny trening tego ćwiczenia przez co najmniej pół roku.']:W<A?['2–5 lat','Regularny trening przez co najmniej 2 lata. Silniej niż połowa ćwiczących.']:W<E?['5+ lat','Ponad 5 lat progresu. Silniej niż ~80% ćwiczących.']:['5+ lat pod zawody','Poziom elite: lata treningu pod sporty siłowe.'];
+  $('s3').textContent=tm[0];$('s3t').textContent=tm[1]+' Według poziomów Strength Level dla twojej masy ciała.';
+  save();
+};
+const shake=()=>{const r=$('rd');r.classList.remove('shake');void r.offsetWidth;r.classList.add('shake')};
+const add=w=>{if(used()+BYW[w].t>SLEEVE){shake();$('gR').textContent='Gryf pełny, nie zmieści się więcej talerzy';return}let i=load.findIndex(x=>x<w);if(i<0)i=load.length;load.splice(i,0,w);fresh=i;draw()};
+$('lib').innerHTML=PL.map(p=>{const z=Math.round(44+p.d/450*34);return `<button class="chip" data-w="${p.w}" style="width:${z}px;height:${z}px;background:${p.c};color:${p.w===5||p.w===15||p.w===1.25?'#111':'#fff'}" aria-label="Talerz ${kgs(p.w)} kg">${kgs(p.w)}</button>`}).join('');
+let drag=null;
+$('lib').addEventListener('pointerdown',e=>{const c=e.target.closest('.chip');if(!c)return;e.preventDefault();c.setPointerCapture(e.pointerId);drag={c,w:+c.dataset.w,x:e.clientX,y:e.clientY,g:null}});
+$('lib').addEventListener('pointermove',e=>{if(!drag)return;if(!drag.g&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>6){drag.g=drag.c.cloneNode(true);drag.g.classList.add('ghost');document.body.appendChild(drag.g)}
+  if(drag.g){drag.g.style.left=e.clientX+'px';drag.g.style.top=e.clientY+'px';gfig.classList.toggle('hot',over(e))}});
+const over=e=>{const r=gfig.getBoundingClientRect();return e.clientX>r.left-30&&e.clientX<r.right+30&&e.clientY>r.top-40&&e.clientY<r.bottom+40};
+const end=(e,cancel)=>{if(!drag)return;const d=drag;drag=null;gfig.classList.remove('hot');if(d.g){d.g.remove();if(!cancel&&over(e))add(d.w)}else if(!cancel)add(d.w)};
+$('lib').addEventListener('pointerup',e=>end(e,false));$('lib').addEventListener('pointercancel',e=>end(e,true));
+$('lib').addEventListener('keydown',e=>{const c=e.target.closest('.chip');if(c&&(e.key==='Enter'||e.key===' ')){e.preventDefault();add(+c.dataset.w)}});
+const pop=()=>{if(load.length){load.pop();draw()}};
+gs.addEventListener('click',pop);$('gUndo').onclick=pop;$('gClr').onclick=()=>{load=[];draw()};
+document.querySelectorAll('[data-pre]').forEach(b=>b.onclick=()=>{let r=(+b.dataset.pre-20)/2;load=[];for(const p of PL){while(r>=p.w-1e-9){load.push(p.w);r-=p.w}}draw()});
+$('gBw').addEventListener('input',e=>{const v=parseFloat(String(e.target.value).replace(',','.'));if(v>=40&&v<=200){bw=v;draw()}});
+const open=()=>{gm.hidden=false;document.body.style.overflow='hidden';draw()};
+const close=()=>{gm.hidden=true;document.body.style.overflow=''};
+const go=()=>{if(location.hash==='#talerze')open();else location.hash='talerze'};
+$('bb').addEventListener('click',go);$('openPlay').onclick=go;
+$('gmBack').onclick=()=>{close();location.hash=''};
+window.addEventListener('hashchange',()=>{location.hash==='#talerze'?open():close()});
+if(location.hash==='#talerze')open();
+}
+</script>
+
 <script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})</script>
 </body>
 </html>
