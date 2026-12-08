@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Road to 100</title>
-<meta name="claude:search" content="Tracker planu siłowego na wyciskanie leżąc na ławce płaskiej, od 90 do 100 kg. Kolejne treningi (ciężki, objętościowy, deload, test) odhacza się seria po serii, a każdy zapisuje datę. Każdy trening ma listę ćwiczeń dodatkowych do odhaczenia. Na górze rysunek sztangi z talerzami na najbliższy trening, pasek postępu w kilogramach do 100 i wykres słupkowy ciężarów w kolejnych treningach. Mini-gra na czas: przeciąganie talerzy na gryf, żeby trafić w zadany ciężar. Ciemny, gymowy wygląd, przypomina dziennik treningowy.">
+<meta name="claude:search" content="Tracker planu siłowego na wyciskanie leżąc na ławce płaskiej, od 90 do 100 kg. Kolejne treningi (ciężki, objętościowy, deload, test) odhacza się seria po serii, a każdy zapisuje datę. Każdy trening ma listę ćwiczeń dodatkowych do odhaczenia. Na górze rysunek sztangi z talerzami na najbliższy trening, pasek postępu w kilogramach do 100 i wykres słupkowy ciężarów w kolejnych treningach. Ekran do ładowania talerzy na gryf z licznikiem ciężaru oraz mini-gra na czas, w której trzeba trafić w zadany ciężar. Ciemny, gymowy wygląd, przypomina dziennik treningowy.">
 <meta name="theme-color" content="#15171a">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -75,7 +75,7 @@ h1 span{color:var(--red)}
     <div class="nx"><span class="big" id="nxw">67,5 kg</span><small id="nxt">Następny: trening 1 · ciężki</small></div>
     <div class="fig"><svg id="bb" role="img" aria-label="Sztanga z talerzami"></svg></div>
     <div class="plates" id="plates"></div>
-    <button class="play" id="openPlay">Zagraj: załaduj gryf na czas →</button>
+    <button class="play" id="openPlay">Załaduj gryf →</button>
     <div class="gap" id="gap" hidden></div>
   </div>
 </section>
@@ -309,8 +309,13 @@ render();
 #gm{position:fixed;inset:0;z-index:50;background:var(--bg);overflow-y:auto;overscroll-behavior:contain;padding:max(12px,env(safe-area-inset-top)) max(4vw,12px) max(20px,env(safe-area-inset-bottom))}
 #gm[hidden]{display:none}
 .gw{max-width:820px;min-height:100%;margin:0 auto;display:grid;grid-template-rows:auto auto 1fr auto;gap:12px}
-.gh{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.gh{display:flex;align-items:center;gap:10px}.gh h2{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.bk{width:44px;padding:0;font-size:22px;flex:none}
 .gh h2{font-size:clamp(24px,5.5vw,36px)}
+.ghb{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.clk{flex:none;display:inline-flex;align-items:center;gap:6px;font-weight:700;border-color:var(--red);color:var(--red)}
+.free{display:flex;align-items:center;justify-content:space-between;gap:12px}.free>div{display:grid}.free[hidden],.hud[hidden],.now[hidden]{display:none}
+.free b{font-family:Anton,Impact,sans-serif;font-weight:400;font-size:clamp(52px,13vw,84px);color:var(--red);line-height:1}
+.free span{color:var(--mute);font-size:15px}
 .hud{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:8px}
 .hb{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px 12px;display:grid;line-height:1.1}
 .hb small{font-size:12px;color:var(--mute);font-weight:600}
@@ -321,7 +326,7 @@ render();
 .arena{position:relative;display:grid;align-content:center;gap:8px}
 .now{text-align:center;font-family:Anton,Impact,sans-serif;font-size:clamp(20px,5vw,30px);color:var(--mute);transition:color .15s}
 .now.over{color:var(--red)}.now.ok{color:var(--ok)}
-.gfig{position:relative;height:clamp(150px,36vw,280px);border-radius:16px;background:var(--card);border:1px solid var(--line);transition:box-shadow .15s;overflow:hidden}
+.gfig{position:relative;height:clamp(170px,46vw,300px);border-radius:16px;background:var(--card);border:1px solid var(--line);transition:box-shadow .15s;overflow:hidden}
 .gfig.hot{box-shadow:0 0 0 3px var(--red)}
 .gfig.bad{animation:sh .35s}
 @keyframes sh{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
@@ -350,12 +355,13 @@ render();
 </style>
 <div id="gm" hidden role="dialog" aria-label="Gra: załaduj gryf">
  <div class="gw">
-  <div class="gh"><h2>Załaduj gryf</h2><button id="gmBack">← Wróć</button></div>
-  <div class="hud"><div class="hb tg"><small>Załaduj</small><b id="hT">—</b></div><div class="hb" id="hTimeB"><small>Czas</small><b id="hTime">45</b></div><div class="hb"><small>Punkty</small><b id="hS">0</b></div></div>
+  <div class="gh"><button id="gmBack" class="bk" aria-label="Wróć">←</button><h2 id="gTitle">Załaduj gryf</h2><div class="ghb"><button id="gClock" class="clk"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="13" r="8" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M12 9v4l3 2M9 2h6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg><span id="gClockT">Gra na czas</span></button></div></div>
+  <div class="free" id="free"><div><b id="fW">20 kg</b><span id="fS">Pusty gryf (20 kg)</span></div><button id="fClr">Wyczyść</button></div>
+  <div class="hud" id="hud" hidden><div class="hb tg"><small>Załaduj</small><b id="hT">—</b></div><div class="hb" id="hTimeB"><small>Czas</small><b id="hTime">45</b></div><div class="hb"><small>Punkty</small><b id="hS">0</b></div></div>
   <div class="arena">
-   <div class="now" id="now">Na gryfie: 20 kg</div>
+    <div class="ov" id="ov" hidden><div><h3 id="ovH">Załaduj gryf</h3><p id="ovP">Załaduj ciężar z góry ekranu. Masz 45 s, każde trafienie daje +4 s. Najmniej talerzy = punkty ×2.</p><button class="pri" id="ovGo">Start</button></div></div>
+   <div class="now" id="now" hidden>Na gryfie: 20 kg</div>
    <div class="gfig" id="gfig"><svg id="gs" viewBox="0 0 1000 300" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Gryf z talerzami"></svg>
-    <div class="ov" id="ov"><div><h3 id="ovH">Załaduj gryf</h3><p id="ovP">Na górze widzisz ciężar do załadowania. Przeciągaj albo stukaj talerze, zakładają się parami. Masz 45 s, a każdy trafiony ciężar daje +4 s. Jak załadujesz najmniejszą możliwą liczbą talerzy, masz punkty ×2. Przesadzisz? Stuknij gryf, żeby zdjąć ostatnią parę.</p><button class="pri" id="ovGo">Start</button></div></div>
    </div>
    <p class="hint">Stuknij gryf, żeby zdjąć ostatnią parę</p>
   </div>
@@ -366,11 +372,12 @@ render();
 {
 const PL=[{w:25,c:'#e1251b',d:450,t:27},{w:20,c:'#1f5fbf',d:450,t:23},{w:15,c:'#f2c200',d:400,t:21},{w:10,c:'#2e9e4f',d:325,t:21},{w:5,c:'#f4f4f2',d:228,t:17},{w:2.5,c:'#222',d:190,t:14},{w:1.25,c:'#b9bcc2',d:160,t:11}];
 const BYW=Object.fromEntries(PL.map(p=>[p.w,p]));
-const SLEEVE=415,K=0.62,KH=0.58,CY=150,INL=330,INR=670;
+const SLEEVE=415,K=0.85,KH=0.58,CY=150,INL=400,INR=600;
 const $=id=>document.getElementById(id);
 const gm=$('gm'),gs=$('gs'),gfig=$('gfig');
-let load=[],fresh=-1,target=0,score=0,time=45,run=false,tick=null,hits=0,best=0,lock=false;
-try{best=+localStorage.getItem('rt100_best')||0}catch(e){}
+let mode='free',freeLoad=[],load=[],fresh=-1,target=0,score=0,time=45,run=false,tick=null,hits=0,best=0,lock=false;
+try{best=+localStorage.getItem('rt100_best')||0;const l=JSON.parse(localStorage.getItem('rt100_load')||'null');if(Array.isArray(l))freeLoad=l.filter(w=>BYW[w])}catch(e){}
+load=freeLoad;
 const kgs=w=>String(Math.round(w*100)/100).replace('.',',');
 const total=()=>20+2*load.reduce((a,b)=>a+b,0);
 const used=()=>load.reduce((a,w)=>a+BYW[w].t,0);
@@ -387,7 +394,7 @@ const draw=()=>{
     s+=`<g class="${i===fresh?'snapL':''}">${pl(xL)}</g><g class="${i===fresh?'snapR':''}">${pl(xR)}</g>`});
   if(load.length)s+=`<rect x="${INL-14-off-12}" y="${CY-18}" width="12" height="36" rx="3" fill="#8a8e95"/><rect x="${INR+14+off}" y="${CY-18}" width="12" height="36" rx="3" fill="#8a8e95"/>`;
   gs.innerHTML=s+'</g>';fresh=-1;
-  const W=total(),n=$('now');n.textContent='Na gryfie: '+kgs(W)+' kg';n.className='now'+(run&&W>target?' over':run&&W===target?' ok':'');
+  const W=total(),n=$('now');if(mode==='free'){$('fW').textContent=kgs(W)+' kg';$('fS').textContent=load.length?'Na stronę: '+load.map(kgs).join(' + ')+' kg':'Pusty gryf (20 kg)';try{localStorage.setItem('rt100_load',JSON.stringify(load))}catch(e){}}n.textContent='Na gryfie: '+kgs(W)+' kg';n.className='now'+(run&&W>target?' over':run&&W===target?' ok':'');
 };
 const pop=(txt,perf)=>{const e=document.createElement('div');e.className='pop'+(perf?' perf':'');e.textContent=txt;gfig.appendChild(e);setTimeout(()=>e.remove(),950)};
 const confetti=()=>{const r=gfig.getBoundingClientRect();for(let i=0;i<18;i++){const c=document.createElement('i');c.className='cf';const p=PL[i%PL.length];c.style.background=p.c;c.style.left=r.width/2+'px';c.style.top=r.height*.45+'px';const a=Math.random()*Math.PI*2,d=60+Math.random()*120;c.style.setProperty('--x',Math.cos(a)*d+'px');c.style.setProperty('--y',Math.sin(a)*d+'px');gfig.appendChild(c);setTimeout(()=>c.remove(),850)}};
@@ -397,15 +404,15 @@ const check=()=>{const W=total();if(!run||lock)return;
     gfig.classList.add('lift');confetti();pop((perf?'PERFEKT! ':'')+'+'+pts,perf);
     setTimeout(()=>{gfig.classList.remove('lift');load=[];newTarget();draw();lock=false},650)}
   else if(W>target)bad()};
-const add=w=>{if(lock)return;if(!run){start();return}if(used()+BYW[w].t>SLEEVE){bad();return}
-  let i=load.findIndex(x=>x<w);if(i<0)i=load.length;load.splice(i,0,w);fresh=i;draw();check()};
+const add=w=>{if(lock)return;if(mode==='game'&&!run){start();return}if(used()+BYW[w].t>SLEEVE){bad();return}
+  let i=load.findIndex(x=>x<w);if(i<0)i=load.length;load.splice(i,0,w);fresh=i;draw();if(mode==='game')check()};
 const hud=()=>{$('hS').textContent=score;$('hTime').textContent=Math.max(0,Math.ceil(time));$('hTimeB').classList.toggle('low',run&&time<=10)};
 const start=()=>{score=0;time=45;hits=0;load=[];run=true;lock=false;$('ov').hidden=true;newTarget();draw();hud();clearInterval(tick);
   let last=performance.now();tick=setInterval(()=>{const n=performance.now();time-=(n-last)/1000;last=n;hud();if(time<=0)over()},200)};
 const over=()=>{run=false;clearInterval(tick);time=0;hud();const rec=score>best;if(rec){best=score;try{localStorage.setItem('rt100_best',String(best))}catch(e){}}
   $('ovH').textContent=rec&&score>0?'Nowy rekord!':'Koniec czasu';$('ovP').textContent=`Załadowane gryfy: ${hits} · Punkty: ${score} · Rekord: ${best}`;$('ovGo').textContent='Jeszcze raz';$('ov').hidden=false;$('hT').textContent='—';draw()};
 $('ovGo').onclick=start;
-if(best)$('ovP').textContent+=' Twój rekord: '+best+'.';
+const INTRO=$('ovP').textContent;
 $('lib').innerHTML=PL.map(p=>{const z=Math.round(46+p.d/450*30);return `<button class="chip" data-w="${p.w}" style="width:clamp(44px,${(z/3.9).toFixed(1)}vw,${z+14}px);aspect-ratio:1;height:auto;background:${p.c};color:${p.w===5||p.w===15||p.w===1.25?'#111':'#fff'}" aria-label="Talerz ${kgs(p.w)} kg">${kgs(p.w)}</button>`}).join('');
 let drag=null;
 const over2=e=>{const r=gfig.getBoundingClientRect();return e.clientX>r.left-30&&e.clientX<r.right+30&&e.clientY>r.top-40&&e.clientY<r.bottom+40};
@@ -417,12 +424,17 @@ $('lib').addEventListener('pointerup',e=>end(e,false));$('lib').addEventListener
 $('lib').addEventListener('keydown',e=>{const c=e.target.closest('.chip');if(c&&(e.key==='Enter'||e.key===' ')){e.preventDefault();add(+c.dataset.w)}});
 gs.addEventListener('click',()=>{if(lock||!load.length)return;load.pop();draw()});
 const open=()=>{gm.hidden=false;document.body.style.overflow='hidden';draw()};
-const close=()=>{gm.hidden=true;document.body.style.overflow='';if(run){run=false;clearInterval(tick);$('ovH').textContent='Pauza';$('ovP').textContent='Gra przerwana. Zacznij od nowa, kiedy chcesz.';$('ovGo').textContent='Start';$('ov').hidden=false;$('hT').textContent='—'}};
+const pause=()=>{if(!run)return;run=false;clearInterval(tick);$('ovH').textContent='Pauza';$('ovP').textContent='Gra przerwana. Zacznij od nowa, kiedy chcesz.';$('ovGo').textContent='Start';$('ov').hidden=false;$('hT').textContent='—'};
+const setMode=m=>{pause();mode=m;const g=m==='game';$('gTitle').textContent=g?'Gra na czas':'Załaduj gryf';$('gClockT').textContent=g?'Tryb swobodny':'Gra na czas';$('free').hidden=g;$('hud').hidden=!g;$('now').hidden=!g;$('ov').hidden=!g;lock=false;gfig.classList.remove('lift');
+  if(g){load=[];$('ovH').textContent='Gra na czas';$('ovP').textContent=INTRO+(best?' Twój rekord: '+best+'.':'');$('ovGo').textContent='Start';$('hT').textContent='—';score=0;time=45;hud()}else load=freeLoad;draw()};
+$('gClock').onclick=()=>setMode(mode==='free'?'game':'free');
+$('fClr').onclick=()=>{load.length=0;draw()};
+const close=()=>{gm.hidden=true;document.body.style.overflow='';pause()};
 const go=()=>{if(location.hash==='#talerze')open();else location.hash='talerze'};
 $('bb').addEventListener('click',go);$('openPlay').onclick=go;
 $('gmBack').onclick=()=>{close();location.hash=''};
 window.addEventListener('hashchange',()=>{location.hash==='#talerze'?open():close()});
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&run){run=false;clearInterval(tick);$('ovH').textContent='Pauza';$('ovP').textContent='Gra przerwana. Zacznij od nowa, kiedy chcesz.';$('ovGo').textContent='Start';$('ov').hidden=false;$('hT').textContent='—'}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&run)pause()});
 if(location.hash==='#talerze')open();
 }
 </script>
