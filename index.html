@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Road to 100</title>
-<meta name="claude:search" content="Tracker planu siłowego na wyciskanie leżąc na ławce płaskiej, od 90 do 100 kg. Kolejne treningi (ciężki, objętościowy, deload, test) odhacza się seria po serii, a każdy zapisuje datę. Każdy trening ma listę ćwiczeń dodatkowych do odhaczenia. Na górze rysunek sztangi z talerzami na najbliższy trening, pasek postępu w kilogramach do 100 i wykres słupkowy ciężarów w kolejnych treningach. Ekran do ładowania talerzy na gryf z licznikiem ciężaru oraz mini-gra na czas, w której trzeba trafić w zadany ciężar. Ciemny, gymowy wygląd, przypomina dziennik treningowy.">
+<meta name="claude:search" content="Tracker planu siłowego na wyciskanie leżąc na ławce płaskiej, od 90 do 100 kg. Kolejne treningi (ciężki, objętościowy, deload, test) odhacza się seria po serii, a każdy zapisuje datę. Każdy trening ma listę ćwiczeń dodatkowych do odhaczenia, z polem na ciężar i historią postępu. Na górze rysunek sztangi z talerzami na najbliższy trening, pasek postępu w kilogramach do 100 i wykres słupkowy ciężarów w kolejnych treningach. Ekran do ładowania talerzy na gryf z licznikiem ciężaru oraz mini-gra na czas, w której trzeba trafić w zadany ciężar. Ciemny, gymowy wygląd, przypomina dziennik treningowy.">
 <meta name="theme-color" content="#15171a">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -111,6 +111,15 @@ h1 span{color:var(--red)}
 .ex .en{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 12px;flex:1}
 .ex .en span{color:var(--mute);font-size:14px;white-space:nowrap}
 .ex .main{padding:10px 0 10px 30px}.ex .main b{color:var(--red)}
+.exr{display:flex;flex-wrap:wrap;align-items:center;gap:0 10px}.exr .chk{flex:1}
+.kgin{display:flex;align-items:center;gap:4px;font-size:14px;color:var(--mute);flex:none}
+.kgin input{width:76px;font:inherit;font-size:16px;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0 8px;text-align:right}
+.prev{flex-basis:100%;font-size:12px;color:var(--mute);padding-left:30px;margin:-4px 0 4px}
+.ap{display:grid;gap:8px}.ap h2{font-size:26px}
+.apr{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;align-items:baseline}
+.apr b{font-size:15px}.apr .dl2{font-weight:700;white-space:nowrap}.apr .dl2.up{color:var(--ok)}.apr .dl2.dn{color:var(--red)}
+.apr .hist{grid-column:1/-1;font-size:13px;color:var(--mute);overflow-wrap:anywhere}
+.ape{color:var(--mute);font-size:15px;margin:0}
 .ex input:checked+.en b{text-decoration:line-through;color:var(--mute)}
 textarea{font:inherit;font-size:16px;width:100%;min-height:60px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:8px 10px}
 .pri{background:var(--red);border-color:var(--red);color:#fff;font-weight:700}
@@ -146,6 +155,7 @@ textarea{font:inherit;font-size:16px;width:100%;min-height:60px;border-radius:10
   <div class="leg"><span><b style="background:var(--ok)"></b>zrobione</span><span><b style="background:var(--red)"></b>następny</span><span><b style="border:2px solid var(--line)"></b>w planie</span></div>
 </section>
 
+<section class="band ap" style="padding-bottom:0"><h2>Dodatki: postęp</h2><div class="ap" id="accp"></div></section>
 <main class="band" style="padding-top:20px">
   <div class="list" id="list"></div>
 </main>
@@ -232,7 +242,10 @@ const drawBar=w=>{
 };
 const ro=new ResizeObserver(()=>{if(bb.clientWidth!==bbW){bbW=bb.clientWidth;drawBar(bb.dataset.w||67.5)}});ro.observe(bb);
 
-const hero=()=>{
+const accProg=()=>{const m=new Map();st.s.forEach(s=>{if(!s.date)return;s.ex.forEach(e=>{if(NOKG.test(e.n)||e.kg==null)return;if(!m.has(e.n))m.set(e.n,[]);m.get(e.n).push(e.kg)})});
+  const el=document.getElementById('accp');if(!m.size){el.innerHTML='<p class="ape">Wpisz ciężar przy ćwiczeniu dodatkowym i zakończ trening, a tu zobaczysz postęp.</p>';return}
+  el.innerHTML=[...m].map(([n,v])=>{const d=v[v.length-1]-v[0],sh=v.slice(-6).map(kg).join(' → ');return `<div class="apr"><b>${esc(n)}</b><span class="dl2 ${d>0?'up':d<0?'dn':''}">${kg(v[v.length-1])} kg${v.length>1?` (${d>0?'+':''}${kg(d)})`:''}</span><span class="hist">${v.length>6?'… ':''}${sh} kg</span></div>`}).join('')};
+const hero=()=>{accProg();
   const i=curIdx(),done=st.s.filter(s=>s.date).length,tot=st.s.length;
   document.getElementById('pbar').style.width=(done/tot*100)+'%';
   document.getElementById('ptxt').textContent=done+' / '+tot+' treningów';
@@ -262,7 +275,9 @@ const hero=()=>{
 };
 
 const list=document.getElementById('list');
-const exLi=(e,i,j)=>`<li><label class="chk"><input type="checkbox" data-a="ex" data-i="${i}" data-j="${j}" ${e.d?'checked':''}><span class="en"><b>${esc(e.n)}</b><span>${esc(e.r)}</span></span></label></li>`;
+const NOKG=/^(Rozgrzewka|Rozciąganie|Plank)/;
+const prevKg=(name,i)=>{for(let k=i-1;k>=0;k--){const s=st.s[k];if(!s.date)continue;const e=s.ex.find(x=>x.n===name&&x.kg!=null);if(e)return {kg:e.kg,d:s.date}}return null};
+const exLi=(e,i,j)=>{const p=NOKG.test(e.n)?null:prevKg(e.n,i);return `<li class="exr"><label class="chk"><input type="checkbox" data-a="ex" data-i="${i}" data-j="${j}" ${e.d?'checked':''}><span class="en"><b>${esc(e.n)}</b><span>${esc(e.r)}</span></span></label>${NOKG.test(e.n)?'':`<span class="kgin"><input type="number" inputmode="decimal" step="0.5" min="0" data-a="exkg" data-i="${i}" data-j="${j}" value="${e.kg??''}" placeholder="—" aria-label="Ciężar: ${esc(e.n)}">kg</span>`}${p?`<span class="prev">Ostatnio: ${kg(p.kg)} kg (${fmtD(p.d)})</span>`:''}</li>`};
 const render=()=>{
   const ci=curIdx();
   if(st.open===null)st.open=ci;
@@ -279,7 +294,7 @@ const render=()=>{
 };
 const finish=i=>{const s=st.s[i];if(!s.date)s.date=today();st.open=curIdx()<st.s.length?curIdx():null};
 list.addEventListener('click',e=>{
-  const b=e.target.closest('[data-a]');if(!b||b.tagName==='TEXTAREA'||b.type==='checkbox')return;
+  const b=e.target.closest('[data-a]');if(!b||b.tagName==='TEXTAREA'||b.tagName==='INPUT')return;
   const i=+b.dataset.i,s=st.s[i],a=b.dataset.a;
   if(a==='tog')st.open=st.open===i?-1:i;
   if(a==='set'){const x=s.sets[+b.dataset.j];x.d=!x.d;if(s.sets.every(y=>y.d)&&!s.date)finish(i)}
@@ -291,6 +306,10 @@ list.addEventListener('click',e=>{
 });
 list.addEventListener('change',e=>{const t=e.target;if(t.dataset.a==='ex'){st.s[+t.dataset.i].ex[+t.dataset.j].d=t.checked;save()}if(t.dataset.a==='date'&&t.value){st.s[+t.dataset.i].date=t.value;save();render()}});
 list.addEventListener('input',e=>{const t=e.target;if(t.dataset.a==='note'){st.s[+t.dataset.i].note=t.value;save()}});
+list.addEventListener('input',e=>{const t=e.target;if(t.dataset.a!=='exkg')return;const i=+t.dataset.i,ex=st.s[i].ex[+t.dataset.j],v=parseFloat(String(t.value).replace(',','.'));
+  ex.kg=isFinite(v)&&v>=0?v:null;
+  if(ex.kg!=null)for(let k=i+1;k<st.s.length;k++){const s=st.s[k];if(s.date)continue;s.ex.forEach(x=>{if(x.n===ex.n)x.kg=ex.kg})}
+  save();accProg()});
 
 const msg=document.getElementById('msg'),it=document.getElementById('impTxt');
 let rstArm=false;
