@@ -29,7 +29,7 @@
    PICTURE: sztanga z kolorowymi talerzami (kolory IPF) na najbliższy trening
    COLOUR+TYPE: żeliwo #15171a, kreda #efede6, czerwień talerza 25 kg #e1251b; Anton + Inter Tight
    LAYOUT: tytuł + postęp, sztanga na całą szerokość, potem lista treningów jak strony dziennika */
-:root{color-scheme:light dark;--bg:light-dark(#efede6,#15171a);--ink:light-dark(#17181a,#efede6);--card:light-dark(#fff,#1f2226);--line:light-dark(#d8d5cc,#30343a);--mute:light-dark(#66645e,#9a9ea5);--red:#e1251b;--ok:light-dark(#1d7a3e,#3fbf6b)}
+:root{color-scheme:light dark;--bg:light-dark(#efede6,#15171a);--ink:light-dark(#17181a,#efede6);--card:light-dark(#fff,#1f2226);--line:light-dark(#d8d5cc,#30343a);--mute:light-dark(#66645e,#9a9ea5);--red:#e1251b;--sq:light-dark(#1d55b0,#6f9ff0);--pu:light-dark(#9a7000,#f2c200);--ok:light-dark(#1d7a3e,#3fbf6b)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Inter Tight",system-ui,sans-serif;overflow-x:clip}
@@ -109,9 +109,12 @@ h1 span{color:var(--red)}
 .ex{list-style:none;margin:0;padding:0;display:grid;border-top:1px solid var(--line)}
 .ex li{border-bottom:1px solid var(--line);padding:4px 0}
 .ex .en{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 12px;flex:1}
-.ex .en span{color:var(--mute);font-size:14px;white-space:nowrap}
+.ex .en span{color:var(--mute);font-size:14px}
 .ex .main{padding:10px 0 10px 30px}.ex .main b{color:var(--red)}
-.exr{display:flex;flex-wrap:wrap;align-items:center;gap:0 10px}.exr .chk{flex:1}
+.exr{display:flex;flex-wrap:wrap;align-items:center;gap:0 10px}
+.exr.sq,.exr.pu{border-left:4px solid var(--c);padding-left:10px!important;background:color-mix(in srgb,var(--c) 7%,transparent)}.exr.sq{--c:var(--sq)}.exr.pu{--c:var(--pu)}.exr.sq .en b,.exr.pu .en b{color:var(--c)}
+.apr.sq,.apr.pu{border-left:5px solid var(--c)}.apr.sq{--c:var(--sq)}.apr.pu{--c:var(--pu)}.apr.sq b,.apr.pu b{color:var(--c)}
+.gl .bar i{background:var(--c,var(--red))}.gl b{color:var(--c,var(--ink))}.gl.sq{--c:var(--sq)}.gl.pu{--c:var(--pu)}.gl.bp{--c:var(--red)}.exr .chk{flex:1}
 .kgin{display:flex;align-items:center;gap:4px;font-size:14px;color:var(--mute);flex:none}
 .kgin input{width:76px;font:inherit;font-size:16px;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0 8px;text-align:right}
 .prev{flex-basis:100%;font-size:12px;color:var(--mute);padding-left:30px;margin:-4px 0 4px}
@@ -252,11 +255,11 @@ const goals=()=>{const el=document.getElementById('goals');if(!el)return;const f
   const bs=fin.flatMap(s=>s.sets.filter(x=>x.d).map(x=>x.w)),bb=bs.length?Math.max(...bs):0;
   let sq=0;fin.forEach(s=>s.ex.forEach(e=>{if(e.n===SQ&&e.d&&e.kg!=null)sq=Math.max(sq,e.kg*(1+5/30))}));
   let pu=0;fin.forEach(s=>s.ex.forEach(e=>{if(e.n===PU&&e.kg!=null)pu=Math.max(pu,e.kg)}));
-  const row=(n,v,max,txt)=>`<div class="gl"><div class="gt"><b>${n}</b><span>${txt}</span></div><div class="bar"><i style="width:${Math.min(100,v/max*100)}%"></i></div></div>`;
-  el.innerHTML=row('Wyciskanie',bb,100,(bb?kg(bb):'—')+' / 100 kg (najcięższa seria)')+row('Przysiad',sq,100,(sq?'~'+kg(Math.round(sq*2)/2):'—')+' / 100 kg (szacowany max z 3×5)')+row('Podciąganie',pu,10,(pu||'—')+' / 10 w serii')};
+  const row=(n,v,max,txt,c)=>`<div class="gl ${c}"><div class="gt"><b>${n}</b><span>${txt}</span></div><div class="bar"><i style="width:${Math.min(100,v/max*100)}%"></i></div></div>`;
+  el.innerHTML=row('Wyciskanie',bb,100,(bb?kg(bb):'—')+' / 100 kg (najcięższa seria)','bp')+row('Przysiad',sq,100,(sq?'~'+kg(Math.round(sq*2)/2):'—')+' / 100 kg (szacowany max z 3×5)','sq')+row('Podciąganie',pu,10,(pu||'—')+' / 10 w serii','pu')};
 const accProg=()=>{goals();const m=new Map();st.s.forEach(s=>{if(!s.date)return;s.ex.forEach(e=>{if(NOKG.test(e.n)||e.kg==null)return;if(!m.has(e.n))m.set(e.n,{u:e.u||'kg',v:[]});m.get(e.n).v.push(e.kg)})});
   const el=document.getElementById('accp');if(!m.size){el.innerHTML='<p class="ape">Wpisz ciężar przy ćwiczeniu dodatkowym i zakończ trening, a tu zobaczysz postęp.</p>';return}
-  el.innerHTML=[...m].map(([n,o])=>{const v=o.v,u=o.u;const d=v[v.length-1]-v[0],sh=v.slice(-6).map(kg).join(' → ');return `<div class="apr"><b>${esc(n)}</b><span class="dl2 ${d>0?'up':d<0?'dn':''}">${kg(v[v.length-1])} ${u}${v.length>1?` (${d>0?'+':''}${kg(d)})`:''}</span><span class="hist">${v.length>6?'… ':''}${sh} ${u}</span></div>`}).join('')};
+  el.innerHTML=[...m].map(([n,o])=>{const v=o.v,u=o.u;const d=v[v.length-1]-v[0],sh=v.slice(-6).map(kg).join(' → ');return `<div class="apr${n===SQ?' sq':n===PU?' pu':''}"><b>${esc(n)}</b><span class="dl2 ${d>0?'up':d<0?'dn':''}">${kg(v[v.length-1])} ${u}${v.length>1?` (${d>0?'+':''}${kg(d)})`:''}</span><span class="hist">${v.length>6?'… ':''}${sh} ${u}</span></div>`}).join('')};
 const hero=()=>{accProg();
   const i=curIdx(),done=st.s.filter(s=>s.date).length,tot=st.s.length;
   document.getElementById('pbar').style.width=(done/tot*100)+'%';
@@ -289,7 +292,7 @@ const hero=()=>{accProg();
 const list=document.getElementById('list');
 const NOKG=/^(Rozgrzewka|Rozciąganie|Plank)/;
 const prevKg=(name,i)=>{for(let k=i-1;k>=0;k--){const s=st.s[k];if(!s.date)continue;const e=s.ex.find(x=>x.n===name&&x.kg!=null);if(e)return {kg:e.kg,d:s.date}}return null};
-const exLi=(e,i,j)=>{const p=NOKG.test(e.n)?null:prevKg(e.n,i),u=e.u||'kg',r=e.n===PU?puPlan(p?p.kg:null):e.r;return `<li class="exr"><label class="chk"><input type="checkbox" data-a="ex" data-i="${i}" data-j="${j}" ${e.d?'checked':''}><span class="en"><b>${esc(e.n)}</b><span>${esc(r)}</span></span></label>${NOKG.test(e.n)?'':`<span class="kgin"><input type="number" inputmode="decimal" step="${u==='kg'?0.5:1}" min="0" data-a="exkg" data-i="${i}" data-j="${j}" value="${e.kg??''}" placeholder="—" aria-label="${u==='kg'?'Ciężar':'Najlepsza seria'}: ${esc(e.n)}">${u==='kg'?'kg':'pwt'}</span>`}${p?`<span class="prev">Ostatnio: ${kg(p.kg)} ${u} (${fmtD(p.d)})</span>`:''}</li>`};
+const exLi=(e,i,j)=>{const p=NOKG.test(e.n)?null:prevKg(e.n,i),u=e.u||'kg',r=e.n===PU?puPlan(p?p.kg:null):e.r;return `<li class="exr${e.n===SQ?' sq':e.n===PU?' pu':''}"><label class="chk"><input type="checkbox" data-a="ex" data-i="${i}" data-j="${j}" ${e.d?'checked':''}><span class="en"><b>${esc(e.n)}</b><span>${esc(r)}</span></span></label>${NOKG.test(e.n)?'':`<span class="kgin"><input type="number" inputmode="decimal" step="${u==='kg'?0.5:1}" min="0" data-a="exkg" data-i="${i}" data-j="${j}" value="${e.kg??''}" placeholder="—" aria-label="${u==='kg'?'Ciężar':'Najlepsza seria'}: ${esc(e.n)}">${u==='kg'?'kg':'pwt'}</span>`}${p?`<span class="prev">Ostatnio: ${kg(p.kg)} ${u} (${fmtD(p.d)})</span>`:''}</li>`};
 const puPlan=b=>{if(b==null)b=3;return b<=1?'4 negatywy po 5 s + 3×5 australijskie':b<=3?`3 serie po ${Math.max(1,b-1)} + 3 negatywy po 5 s. Wpisz najlepszą serię`:b<=6?`5 serii po ${b-2}. Wpisz najlepszą serię`:b<=9?`3 serie po ${b-1}, co 2 tyg. test maxa`:'Cel zdobyty! 3 serie po max'};
 const render=()=>{
   const ci=curIdx();
