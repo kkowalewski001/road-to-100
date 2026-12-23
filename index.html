@@ -154,10 +154,10 @@ button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid
 .c{flex:1;max-width:44px;border-radius:4px 4px 0 0;background:var(--soft);box-shadow:inset 0 0 0 1px var(--line)}
 .c.dn{background:var(--okf);box-shadow:none}
 .c.now{background:var(--accf);box-shadow:none}
-.cx{display:flex;gap:3px;font-size:11px;color:var(--mute);margin-top:4px}.cx span{flex:1;text-align:center}
+.cx{display:flex;gap:3px;font-size:11px;color:var(--mute);margin-top:4px}.cx span{flex:1;max-width:44px;text-align:center}
 @media(max-width:520px){.cx span:nth-child(even){visibility:hidden}}
 .hist{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
-.hc{display:inline-flex;align-items:center;gap:6px;font-size:13px;padding:3px 10px;border-radius:99px;background:var(--soft);white-space:nowrap}
+.hc{flex:none;display:inline-flex;align-items:center;gap:6px;font-size:13px;padding:3px 10px;border-radius:99px;background:var(--soft);white-space:nowrap}
 .hc::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--redf)}.hc.l::before{background:var(--bluef)}
 .hc b{font-weight:600}
 .apl{list-style:none;margin:12px 0 0;padding:0}
@@ -393,7 +393,7 @@ const accProg=()=>{const m=new Map();
   st.legs.days.forEach(d=>{if(!d.date)return;const dn=d.sets.filter(x=>x.d);if(dn.length)add(SQ,Math.max(...dn.map(x=>x.w)));d.ex.forEach(e=>{if(NOKG.test(e.n)||e.kg==null)return;add(e.n,e.kg)})});
   const el=$('accp');if(!m.size){el.innerHTML='<p class="ape">Wpisz ciężar przy ćwiczeniu i zakończ trening, a tu zobaczysz postęp.</p>';return}
   el.innerHTML='<ul class="apl">'+[...m].map(([n,o])=>{const v=o.v,u=o.u,d=v[v.length-1]-v[0];return `<li><b>${esc(n)}</b><span class="v">${kg(v[v.length-1])} ${u}${v.length>1&&d?`<em class="${d>0?'up':'dn'}">${d>0?'+':''}${kg(d)}</em>`:''}</span>${v.length>1?`<small>${v.length>6?'… ':''}${v.slice(-6).map(kg).join(' → ')} ${u}</small>`:''}</li>`}).join('')+'</ul>'};
-const histStrip=()=>{const a=[...st.s.filter(s=>s.date).map(s=>({d:s.date,t:'Klata',k:'c',x:kg(top(s))})),...st.legs.days.filter(d=>d.date).map(d=>({d:d.date,t:'Nogi',k:'l',x:kg(d.sets[0].w)}))].sort((p,q)=>p.d<q.d?1:p.d>q.d?-1:0).slice(0,8);
+const histStrip=()=>{const a=[...st.s.filter(s=>s.date).map(s=>({d:s.date,t:'Klata',k:'kl',x:kg(top(s))})),...st.legs.days.filter(d=>d.date).map(d=>({d:d.date,t:'Nogi',k:'l',x:kg(d.sets[0].w)}))].sort((p,q)=>p.d<q.d?1:p.d>q.d?-1:0).slice(0,8);
   $('hist').innerHTML=a.length?a.map(o=>`<span class="hc ${o.k}"><b>${o.t}</b>${fmtS(o.d)} · ${o.x} kg</span>`).join(''):'<span class="ape" style="margin:0">Jeszcze nic. Zakończ pierwszy trening.</span>'};
 const chart=()=>{const lm=mode==='legs';let items,lo;
   if(!lm){const i=curIdx();items=st.s.map((s,j)=>({w:top(s),c:s.date?'dn':j===i?'now':'',t:'Trening '+(j+1)+': '+kg(top(s))+' kg',l:j+1}));lo=60}
